@@ -105,8 +105,11 @@ def _run(argv: list[str], timeout: int | None = None, **kwargs) -> subprocess.Co
     if argv[0] == "hermes":
         # Dependency installation and the capability probe must not inherit the attestation token.
         kwargs["env"] = {k: v for k, v in os.environ.items() if k not in {"GH_TOKEN", "GITHUB_TOKEN"}}
+        import os as _os2
+        argv[0] = _os2.environ.get("HERMES_BIN", "hermes")
     if timeout is not None:
-        argv = ["timeout", str(timeout), *argv]
+        import os as _os
+        argv = [_os.environ.get("TIMEOUT_BIN", "timeout"), str(timeout), *argv]
     try:
         return subprocess.run(argv, stdin=subprocess.DEVNULL, check=False, **kwargs)
     except OSError:
